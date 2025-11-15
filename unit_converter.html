@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Converter for Molecular Physics and Quantum Chemistry</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .tab { overflow: hidden; border: 1px solid #ccc; background-color: #f1f1f1; }
+        .tab button { background-color: inherit; float: left; border: none; outline: none; cursor: pointer; padding: 14px 16px; transition: 0.3s; }
+        .tab button:hover { background-color: #ddd; }
+        .tab button.active { background-color: #ccc; }
+        .tabcontent { display: none; padding: 6px 12px; border: 1px solid #ccc; border-top: none; }
+        .unit-group { margin-bottom: 20px; }
+        .unit-group label { display: block; margin-bottom: 5px; }
+        .unit-group input { width: 200px; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Unit Converter for Molecular Physics and Quantum Chemistry</h1>
+    <div class="tab">
+        <button class="tablinks" onclick="openTab(event, 'Energy')">Energy</button>
+        <button class="tablinks" onclick="openTab(event, 'Distance')">Distance</button>
+        <button class="tablinks" onclick="openTab(event, 'Force')">Force</button>
+    </div>
+
+    <div id="Energy" class="tabcontent">
+        <h2>Energy Units</h2>
+        <div class="unit-group">
+            <label for="hartree">Hartree (Ha):</label>
+            <input type="number" id="hartree" step="any" oninput="convertEnergy('hartree')">
+        </div>
+        <div class="unit-group">
+            <label for="ev">Electronvolt (eV):</label>
+            <input type="number" id="ev" step="any" oninput="convertEnergy('ev')">
+        </div>
+        <div class="unit-group">
+            <label for="kjmol">kJ/mol:</label>
+            <input type="number" id="kjmol" step="any" oninput="convertEnergy('kjmol')">
+        </div>
+        <div class="unit-group">
+            <label for="kcalmol">kcal/mol:</label>
+            <input type="number" id="kcalmol" step="any" oninput="convertEnergy('kcalmol')">
+        </div>
+        <div class="unit-group">
+            <label for="cm1">cm⁻¹:</label>
+            <input type="number" id="cm1" step="any" oninput="convertEnergy('cm1')">
+        </div>
+        <div class="unit-group">
+            <label for="nm_energy">nm:</label>
+            <input type="number" id="nm_energy" step="any" oninput="convertEnergy('nm_energy')">
+        </div>
+        <div class="unit-group">
+            <label for="rydberg">Rydberg (Ry):</label>
+            <input type="number" id="rydberg" step="any" oninput="convertEnergy('rydberg')">
+        </div>
+    </div>
+
+    <div id="Distance" class="tabcontent">
+        <h2>Distance Units</h2>
+        <div class="unit-group">
+            <label for="angstrom">Angstrom (Å):</label>
+            <input type="number" id="angstrom" step="any" oninput="convertDistance('angstrom')">
+        </div>
+        <div class="unit-group">
+            <label for="bohr">Bohr (a₀):</label>
+            <input type="number" id="bohr" step="any" oninput="convertDistance('bohr')">
+        </div>
+        <div class="unit-group">
+            <label for="nm">Nanometer (nm):</label>
+            <input type="number" id="nm" step="any" oninput="convertDistance('nm')">
+        </div>
+        <div class="unit-group">
+            <label for="pm">Picometer (pm):</label>
+            <input type="number" id="pm" step="any" oninput="convertDistance('pm')">
+        </div>
+    </div>
+
+    <div id="Force" class="tabcontent">
+        <h2>Force Units</h2>
+        <div class="unit-group">
+            <label for="newton">Newton (N):</label>
+            <input type="number" id="newton" step="any" oninput="convertForce('newton')">
+        </div>
+        <div class="unit-group">
+            <label for="kjmolnm">kJ/mol/nm:</label>
+            <input type="number" id="kjmolnm" step="any" oninput="convertForce('kjmolnm')">
+        </div>
+        <div class="unit-group">
+            <label for="kjmolangstrom">kJ/mol/Å:</label>
+            <input type="number" id="kjmolangstrom" step="any" oninput="convertForce('kjmolangstrom')">
+        </div>
+        <div class="unit-group">
+            <label for="hartreenm">hartree/nm:</label>
+            <input type="number" id="hartreenm" step="any" oninput="convertForce('hartreenm')">
+        </div>
+        <div class="unit-group">
+            <label for="hartreeangstrom">hartree/Å:</label>
+            <input type="number" id="hartreeangstrom" step="any" oninput="convertForce('hartreeangstrom')">
+        </div>
+        <div class="unit-group">
+            <label for="rydbergnm">Ry/nm:</label>
+            <input type="number" id="rydbergnm" step="any" oninput="convertForce('rydbergnm')">
+        </div>
+        <div class="unit-group">
+            <label for="rydbergangstrom">Ry/Å:</label>
+            <input type="number" id="rydbergangstrom" step="any" oninput="convertForce('rydbergangstrom')">
+        </div>
+        <div class="unit-group">
+            <label for="auforce">Atomic Unit of Force (Ha/a₀):</label>
+            <input type="number" id="auforce" step="any" oninput="convertForce('auforce')">
+        </div>
+    </div>
+
+    <script>
+        // Conversion factors (base units: Hartree for energy, Bohr for distance, Newton for force)
+        const energyFactors = {
+            hartree: 1,
+            ev: 27.211386245988, // 1 Ha = 27.211386245988 eV
+            kjmol: 2625.4996394799, // 1 Ha = 2625.4996394799 kJ/mol
+            kcalmol: 627.50947406305, // 1 Ha = 627.50947406305 kcal/mol
+            cm1: 219474.6313632, // 1 Ha = 219474.6313632 cm⁻¹
+            nm_energy: 45.56335, // 1 Ha = 45.56335 nm (wavelength); special conversion for inverse relationship
+            rydberg: 2 // 1 Ha = 2 Ry
+        };
+
+        const distanceFactors = {
+            angstrom: 0.529177210903, // 1 Bohr = 0.529177210903 Å
+            bohr: 1,
+            nm: 0.0529177210903, // 1 Bohr = 0.0529177210903 nm
+            pm: 52.9177210903 // 1 Bohr = 52.9177210903 pm
+        };
+
+        const forceFactors = {
+            newton: 1,
+            kjmolnm: 602214076000000, // 1 N = 602214076000000 kJ/mol/nm
+            kjmolangstrom: 60221407600000, // 1 N = 60221407600000 kJ/mol/Å
+            hartreenm: 229400000, // 1 N = 229400000 hartree/nm
+            hartreeangstrom: 22940000, // 1 N = 22940000 hartree/Å
+            rydbergnm: 458800000, // 1 N = 458800000 Ry/nm
+            rydbergangstrom: 45880000, // 1 N = 45880000 Ry/Å
+            auforce: 8.2387234983e-8 // 1 N = 8.2387234983e-8 Ha/a₀
+        };
+
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        function convertEnergy(sourceUnit) {
+            const value = parseFloat(document.getElementById(sourceUnit).value);
+            if (isNaN(value)) return;
+
+            let baseValue;
+            if (sourceUnit === 'nm_energy') {
+                // For wavelength: energy ∝ 1/λ, so baseValue = factor_nm / value
+                baseValue = energyFactors[sourceUnit] / value;
+            } else {
+                baseValue = value / energyFactors[sourceUnit];
+            }
+
+            for (const unit in energyFactors) {
+                if (unit !== sourceUnit) {
+                    if (unit === 'nm_energy') {
+                        // For wavelength: λ = factor_nm / baseValue
+                        document.getElementById(unit).value = (energyFactors[unit] / baseValue).toFixed(10);
+                    } else {
+                        document.getElementById(unit).value = (baseValue * energyFactors[unit]).toFixed(10);
+                    }
+                }
+            }
+        }
+
+        function convertDistance(sourceUnit) {
+            const value = parseFloat(document.getElementById(sourceUnit).value);
+            if (isNaN(value)) return;
+
+            const baseValue = value / distanceFactors[sourceUnit];
+            for (const unit in distanceFactors) {
+                if (unit !== sourceUnit) {
+                    document.getElementById(unit).value = (baseValue * distanceFactors[unit]).toFixed(10);
+                }
+            }
+        }
+
+        function convertForce(sourceUnit) {
+            const value = parseFloat(document.getElementById(sourceUnit).value);
+            if (isNaN(value)) return;
+
+            const baseValue = value / forceFactors[sourceUnit];
+            for (const unit in forceFactors) {
+                if (unit !== sourceUnit) {
+                    document.getElementById(unit).value = (baseValue * forceFactors[unit]).toFixed(10);
+                }
+            }
+        }
+
+        // Default open tab
+        document.getElementsByClassName("tablinks")[0].click();
+    </script>
+</body>
+</html>
